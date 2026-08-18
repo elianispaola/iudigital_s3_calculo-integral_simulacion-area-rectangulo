@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Modelo de Ãreas para Factorizar xÂ² + bx + c</title>
+    <style>
+        :root {
+            --bg-color: #f8fafc;
+            --card-bg: #ffffff;
+            --primary: #3b82f6;
+            --primary-dark: #1d4ed8;
+            --tile-x2: #3b82f6;
+            --tile-x2-light: #eff6ff;
+            --tile-x: #10b981;
+            --tile-x-light: #ecfdf5;
+            --tile-1: #f59e0b;
+            --tile-1-light: #fffbeb;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --border-color: #e2e8f0;
+            --error-bg: #fef2f2;
+            --error-border: #fca5a5;
+            --error-text: #991b1b;
+            --warning-bg: #fffbe2;
+            --warning-border: #fde68a;
+            --warning-text: #92400e;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 900px;
+            background: var(--card-bg);
+            padding: 24px;
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            border: 1px solid var(--border-color);
+        }
+
+        h1 {
+            font-size: 1.6rem;
+            color: var(--text-main);
+            margin-bottom: 8px;
+            text-align: center;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            margin-bottom: 24px;
+        }
+
+        .input-panel {
+            display: flex;
+            gap: 16px;
+            justify-content: center;
+            align-items: center;
+            background: #f1f5f9;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+        }
+
+        .input-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+
+        .input-group label {
+            color: var(--text-main);
+        }
+
+        .input-group input {
+            width: 90px;
+            padding: 8px 12px;
+            font-size: 1.1rem;
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            outline: none;
+            transition: border-color 0.2s;
+            text-align: center;
+        }
+
+        .input-group input:focus {
+            border-color: var(--primary);
+        }
+
+        button {
+            padding: 10px 24px;
+            font-size: 1rem;
+            font-weight: 600;
+            color: white;
+            background-color: var(--primary);
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        button:hover {
+            background-color: var(--primary-dark);
+        }
+
+        /* Banner de mensaje de error */
+        .message-box {
+            padding: 16px;
+            border-radius: 10px;
+            margin-bottom: 24px;
+            display: none;
+            font-size: 0.95rem;
+            line-height: 1.5;
+        }
+
+        .message-box.error {
+            display: block;
+            background-color: var(--error-bg);
+            border: 1px solid var(--error-border);
+            color: var(--error-text);
+        }
+
+        .message-box.warning {
+            display: block;
+            background-color: var(--warning-bg);
+            border: 1px solid var(--warning-border);
+            color: var(--warning-text);
+        }
+
+        .message-box h3 {
+            margin-bottom: 6px;
+            font-size: 1.05rem;
+        }
+
+        /* Inventario de Fichas */
+        .inventory {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .inventory-card {
+            padding: 14px;
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .inventory-card.x2 { background-color: var(--tile-x2-light); border-color: #bfdbfe; }
+        .inventory-card.x { background-color: var(--tile-x-light); border-color: #a7f3d0; }
+        .inventory-card.unit { background-color: var(--tile-1-light); border-color: #fde68a; }
+
+        .inventory-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: white;
+            font-size: 1.1rem;
+        }
+
+        .inventory-icon.x2 { background-color: var(--tile-x2); }
+        .inventory-icon.x { background-color: var(--tile-x); width: 40px; height: 24px; }
+        .inventory-icon.unit { background-color: var(--tile-1); width: 24px; height: 24px; }
+
+        .inventory-info h4 {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+
+        .inventory-info p {
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: var(--text-main);
+        }
+
+        /* Ãrea de Diagrama y Resultado */
+        .result-section {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .factored-expression {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: var(--primary-dark);
+            background: #eff6ff;
+            padding: 12px 24px;
+            border-radius: 30px;
+            border: 1px solid #bfdbfe;
+            text-align: center;
+        }
+
+        .svg-container {
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            overflow-x: auto;
+            padding: 10px;
+        }
+
+        svg {
+            background-color: #ffffff;
+            border-radius: 12px;
+            max-width: 100%;
+            height: auto;
+        }
+
+        .factor-list {
+            margin-top: 10px;
+            list-style-type: none;
+        }
+
+        .factor-list li {
+            padding: 4px 0;
+        }
+
+        /* SVG Tile Styles */
+        .tile-x2-shape { fill: #3b82f6; stroke: #1d4ed8; stroke-width: 2; }
+        .tile-x-top-shape { fill: #10b981; stroke: #047857; stroke-width: 2; }
+        .tile-x-left-shape { fill: #10b981; stroke: #047857; stroke-width: 2; }
+        .tile-1-shape { fill: #f59e0b; stroke: #b45309; stroke-width: 2; }
+        .dimension-text { font-size: 16px; font-weight: bold; fill: #1e293b; text-anchor: middle; dominant-baseline: middle; }
+        .tile-label { font-size: 14px; fill: #ffffff; font-weight: 600; text-anchor: middle; dominant-baseline: middle; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>SimulaciÃ³n del Modelo de Ãreas</h1>
+    <p class="subtitle">FactorizaciÃ³n de polinomios cuadrÃ¡ticos: <strong>xÂ² + bx + c</strong></p>
+
+    <!-- Panel de Control / Inputs -->
+    <div class="input-panel">
+        <div class="input-group">
+            <span>xÂ² +</span>
+            <input type="number" id="input-b" value="5" step="any" placeholder="b">
+            <label for="input-b">x +</label>
+        </div>
+        <div class="input-group">
+            <input type="number" id="input-c" value="6" step="any" placeholder="c">
+        </div>
+        <button onclick="procesarPolinomio()">Simular</button>
+    </div>
+
+    <!-- Banner de Errores y Advertencias -->
+    <div id="message-box" class="message-box"></div>
+
+    <!-- Inventario de Fichas -->
+    <div class="inventory" id="inventory" style="display: none;">
+        <div class="inventory-card x2">
+            <div class="inventory-icon x2">xÂ²</div>
+            <div class="inventory-info">
+                <h4>Fichas xÂ² (x Ã— x)</h4>
+                <p id="count-x2">1 ficha</p>
+            </div>
+        </div>
+        <div class="inventory-card x">
+            <div class="inventory-icon x">x</div>
+            <div class="inventory-info">
+                <h4>Fichas x (x Ã— 1)</h4>
+                <p id="count-x">0 fichas</p>
+            </div>
+        </div>
+        <div class="inventory-card unit">
+            <div class="inventory-icon unit">1</div>
+            <div class="inventory-info">
+                <h4>Fichas 1 (1 Ã— 1)</h4>
+                <p id="count-1">0 fichas</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- SecciÃ³n de VisualizaciÃ³n -->
+    <div class="result-section" id="result-section" style="display: none;">
+        <div class="factored-expression" id="factored-expression"></div>
+        <div class="svg-container">
+            <svg id="area-model-svg" width="500" height="500" viewBox="0 0 500 500"></svg>
+        </div>
+    </div>
+</div>
+
+<script>
+    function procesarPolinomio() {
+        const inputBVal = document.getElementById('input-b').value.trim();
+        const inputCVal = document.getElementById('input-c').value.trim();
+        const msgBox = document.getElementById('message-box');
+        const inventory = document.getElementById('inventory');
+        const resultSection = document.getElementById('result-section');
+
+        // Reset display
+        msgBox.className = 'message-box';
+        msgBox.style.display = 'none';
+        msgBox.innerHTML = '';
+        inventory.style.display = 'none';
+        resultSection.style.display = 'none';
+
+        if (inputBVal === '' || inputCVal === '') {
+            mostrarError('ERROR DE ENTRADA', 'Por favor ingresa valores numÃ©ricos para b y c.');
+            return;
+        }
+
+        const b = Number(inputBVal);
+        const c = Number(inputCVal);
+
+        // 1. Validar nÃºmeros negativos
+        if (b < 0 || c < 0) {
+            mostrarError(
+                'ERROR DE VALIDEZ (b < 0 o c < 0)',
+                `Los coeficientes <strong>b</strong> y <strong>c</strong> deben ser mayores o iguales a cero (b â‰¥ 0, c â‰¥ 0).<br>
+                El modelo fÃ­sico de Ã¡reas con fichas digitales representa magnitudes geomÃ©tricas en el primer cuadrante y no admite coeficientes negativos directamente.`
+            );
+            return;
+        }
+
+        // 2. Validar nÃºmeros no enteros
+        if (!Number.isInteger(b) || !Number.isInteger(c)) {
+            mostrarError(
+                'ERROR DE FICHA DISCRETA (Coeficiente no entero)',
+                `Los coeficientes <strong>b</strong> y <strong>c</strong> deben ser enteros positivos.<br>
+                Las fichas digitales representan elementos contables discretos (1 ficha xÂ², b fichas x, y c fichas de unidad). No es posible dividir fÃ­sicamente fichas para formar rectÃ¡ngulos con valores decimales.`
+            );
+            return;
+        }
+
+        // Mostrar inventario de fichas vÃ¡lidas
+        inventory.style.display = 'grid';
+        document.getElementById('count-x2').textContent = '1 ficha';
+        document.getElementById('count-x').textContent = `${b} ${b === 1 ? 'ficha' : 'fichas'}`;
+        document.getElementById('count-1').textContent = `${c} ${c === 1 ? 'ficha' : 'fichas'}`;
+
+        // 3. Buscar factores enteros m, n â‰¥ 0 tales que m + n = b y m * n = c
+        let m = -1, n = -1;
+        let factorPairs = [];
+
+        for (let i = 0; i <= c; i++) {
+            if (c === 0) {
+                // Caso especial c = 0
+                factorPairs.push({ f1: 0, f2: b, sum: b });
+                m = b;
+                n = 0;
+                break;
+            }
+            if (c % i === 0) {
+                let j = c / i;
+                factorPairs.push({ f1: i, f2: j, sum: i + j });
+                if (i + j === b && m === -1) {
+                    m = i;
+                    n = j;
+                }
+            }
+        }
+
+        if (m === -1) {
+            // No es factorizable sobre los enteros positivos
+            let factorListHTML = '<ul class="factor-list">';
+            let uniquePairs = new Set();
+            
+            for (let pair of factorPairs) {
+                let key = [pair.f1, pair.f2].sort((x, y) => x - y).join(',');
+                if (!uniquePairs.has(key)) {
+                    uniquePairs.add(key);
+                    factorListHTML += `<li>â€¢ Pareja (${pair.f1}, ${pair.f2}) â†’ Suma = ${pair.sum} ${pair.sum === b ? 'âœ“' : 'â‰  ' + b}</li>`;
+                }
+            }
+            factorListHTML += '</ul>';
+
+            mostrarAdvertencia(
+                'NO FACTORIZABLE EN ENTEROS POSITIVOS',
+                `No es posible organizar la combinaciÃ³n de <strong>1</strong> ficha xÂ², <strong>${b}</strong> fichas x, y <strong>${c}</strong> fichas 1 en un rectÃ¡ngulo perfecto.<br><br>
+                <strong>AnÃ¡lisis de factores de c (${c}):</strong>
+                ${factorListHTML}
+                Ninguna pareja de factores de c suma exactamente b = ${b}.`
+            );
+            return;
+        }
+
+        // 4. Construir la representaciÃ³n grÃ¡fica SVG
+        resultSection.style.display = 'flex';
+        document.getElementById('factored-expression').textContent = `xÂ² + ${b}x + ${c} = (x + ${m})(x + ${n})`;
+
+        renderSVG(m, n);
+    }
+
+    function mostrarError(titulo, detalle) {
+        const msgBox = document.getElementById('message-box');
+        msgBox.className = 'message-box error';
+        msgBox.innerHTML = `<h3>${titulo}</h3><p>${detalle}</p>`;
+        msgBox.style.display = 'block';
+    }
+
+    function mostrarAdvertencia(titulo, detalle) {
+        const msgBox = document.getElementById('message-box');
+        msgBox.className = 'message-box warning';
+        msgBox.innerHTML = `<h3>${titulo}</h3><p>${detalle}</p>`;
+        msgBox.style.display = 'block';
+    }
+
+    function renderSVG(m, n) {
+        const svg = document.getElementById('area-model-svg');
+        svg.innerHTML = ''; // Limpiar previo
+
+        // ParÃ¡metros de escala grÃ¡fica
+        const xSize = 120; // DimensiÃ³n x
+        const uSize = 30;  // DimensiÃ³n unidad (1)
+        const margin = 65; // Margen para las etiquetas de dimensiones exteriores
+
+        const totalWidth = xSize + (m * uSize);
+        const totalHeight = xSize + (n * uSize);
+
+        const svgWidth = totalWidth + (margin * 2);
+        const svgHeight = totalHeight + (margin * 2);
+
+        svg.setAttribute('viewBox', `0 0 ${svgWidth} ${svgHeight}`);
+        svg.setAttribute('width', Math.min(svgWidth, 600));
+        svg.setAttribute('height', Math.min(svgHeight, 600));
+
+        const startX = margin;
+        const startY = margin;
+
+        let svgContent = '';
+
+        // --- 1. Ficha Principal xÂ² (Arriba - Izquierda) ---
+        svgContent += `
+            <rect x="${startX}" y="${startY}" width="${xSize}" height="${xSize}" class="tile-x2-shape" />
+            <text x="${startX + xSize/2}" y="${startY + xSize/2}" class="tile-label">xÂ²</text>
+        `;
+
+        // --- 2. Fichas de Ancho x, Altura 1 (Arriba - Derecha: m columnas) ---
+        for (let i = 0; i < m; i++) {
+            let px = startX + xSize + (i * uSize);
+            svgContent += `
+                <rect x="${px}" y="${startY}" width="${uSize}" height="${xSize}" class="tile-x-top-shape" />
+                <text x="${px + uSize/2}" y="${startY + xSize/2}" class="tile-label" style="font-size:11px;">x</text>
+            `;
+        }
+
+        // --- 3. Fichas de Ancho 1, Altura x (Abajo - Izquierda: n filas) ---
+        for (let j = 0; j < n; j++) {
+            let py = startY + xSize + (j * uSize);
+            svgContent += `
+                <rect x="${startX}" y="${py}" width="${xSize}" height="${uSize}" class="tile-x-left-shape" />
+                <text x="${startX + xSize/2}" y="${py + uSize/2}" class="tile-label" style="font-size:11px;">x</text>
+            `;
+        }
+
+        // --- 4. Fichas Cuadradas de Unidad 1x1 (Abajo - Derecha: grid m x n) ---
+        for (let i = 0; i < m; i++) {
+            for (let j = 0; j < n; j++) {
+                let px = startX + xSize + (i * uSize);
+                let py = startY + xSize + (j * uSize);
+                svgContent += `
+                    <rect x="${px}" y="${py}" width="${uSize}" height="${uSize}" class="tile-1-shape" />
+                    <text x="${px + uSize/2}" y="${py + uSize/2}" class="tile-label" style="font-size:10px;">1</text>
+                `;
+            }
+        }
+
+        // --- 5. Etiquetas de Dimensiones Exteriores ---
+        // Etiqueta Superior (Base = x + m)
+        const topLabelY = startY - 20;
+        svgContent += `
+            <line x1="${startX}" y1="${startY - 8}" x2="${startX + totalWidth}" y2="${startY - 8}" stroke="#64748b" stroke-width="2" marker-start="url(#arrow)" marker-end="url(#arrow)" />
+            <text x="${startX + totalWidth/2}" y="${topLabelY}" class="dimension-text">Base = (x + ${m})</text>
+        `;
+
+        // Etiqueta Izquierda (Altura = x + n)
+        const leftLabelX = startX - 25;
+        svgContent += `
+            <text x="${leftLabelX}" y="${startY + totalHeight/2}" class="dimension-text" transform="rotate(-90, ${leftLabelX}, ${startY + totalHeight/2})">Altura = (x + ${n})</text>
+        `;
+
+        svg.innerHTML = svgContent;
+    }
+
+    // Ejecutar inicio por defecto con xÂ² + 5x + 6
+    window.onload = procesarPolinomio;
+</script>
+
+</body>
+</html>
